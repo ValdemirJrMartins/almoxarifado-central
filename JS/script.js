@@ -25,13 +25,20 @@ if (formLogin) {
     evento.preventDefault();
     const cpfLogin = document.getElementById("campo-cpf").value;
     const senhaLogin = document.getElementById("campo-senha").value;
+    const obraLogin = document.getElementById("campo-obra").value;
     const senhaSalva = localStorage.getItem(cpfLogin);
 
     if (senhaSalva === null) {
       document.getElementById("mensagem-erro").innerText =
         "Usuário não cadastrado!";
     } else if (senhaLogin === senhaSalva) {
+      if (obraLogin === "") {
+        document.getElementById("mensagem-erro").innerText =
+          "Por favor, selecione uma obra!";
+        return;
+      }
       localStorage.setItem("usuarioLogado", cpfLogin);
+      localStorage.setItem("obraAtiva", obraLogin);
       window.location.href = "estoque.html";
     } else {
       document.getElementById("mensagem-erro").innerText = "Senha incorreta!";
@@ -82,8 +89,8 @@ if (botaoSair) {
   });
 }
 
-const cpfLogado = localStorage.getItem("usuarioLogado") || "geral";
-const nomeDoBancoDestaPessoa = `bancoEstoque_${cpfLogado}`;
+const obraAtiva = localStorage.getItem("obraAtiva") || "Obra_geral";
+const nomeDoBancoDestaPessoa = `bancoEstoque_${obraAtiva}`;
 let listaMateriais =
   JSON.parse(localStorage.getItem(nomeDoBancoDestaPessoa)) || [];
 
