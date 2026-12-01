@@ -17,7 +17,8 @@ body {
   padding: 20px;
 }
 
-.container-estoque {
+.container-estoque,
+.container-historico {
   background: rgba(255, 255, 255, 0.06);
   backdrop-filter: blur(15px);
   -webkit-backdrop-filter: blur(15px);
@@ -32,7 +33,8 @@ body {
   color: #ffffff;
 }
 
-.header-estoque {
+.header-estoque,
+.header-historico {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -50,7 +52,7 @@ body {
 .btn-sair {
   background-color: rgba(220, 53, 69, 0.2);
   border: 1px solid rgba(220, 53, 69, 0.4);
-  color: #ff9999;
+  color: rgba(220, 53, 69, 0.5);
   padding: 8px 16px;
   border-radius: 8px;
   cursor: pointer;
@@ -62,6 +64,26 @@ body {
   background-color: rgba(220, 53, 69, 0.5);
   color: #ffffff;
   box-shadow: 0 0 10px rgba(220, 53, 69, 0.3);
+  transform: translateY(-2px);
+}
+
+#link-historico,
+#link-estoque {
+  background-color: rgba(40, 74, 167, 0.3);
+  border: 1px solid rgba(71, 73, 216, 0.4);
+  color: rgba(40, 42, 167, 0.5);
+  padding: 8px 16px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 500;
+  transition: 0.3s ease;
+}
+
+#link-historico:hover,
+#link-estoque:hover {
+  background-color: rgba(40, 74, 167, 0.5);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(40, 42, 167, 0.3);
   transform: translateY(-2px);
 }
 
@@ -139,13 +161,15 @@ body {
   width: 100%;
 }
 
-.tabela-estoque {
+.tabela-estoque,
+.tabela-historico {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
 }
 
-.tabela-estoque th {
+.tabela-estoque th,
+.tabela-historico th {
   background: rgba(0, 0, 0, 0.4);
   padding: 14px;
   font-size: 0.9rem;
