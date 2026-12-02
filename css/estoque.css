@@ -49,6 +49,14 @@ body {
   font-weight: 600;
 }
 
+.btn-nav {
+  display: flex;
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+
 .btn-sair {
   background-color: rgba(220, 53, 69, 0.2);
   border: 1px solid rgba(220, 53, 69, 0.4);
@@ -58,6 +66,7 @@ body {
   cursor: pointer;
   font-weight: 500;
   transition: 0.3s ease;
+  font-size: 0.9rem;
 }
 
 .btn-sair:hover {
@@ -77,6 +86,7 @@ body {
   text-decoration: none;
   font-weight: 500;
   transition: 0.3s ease;
+  font-size: 0.9rem;
 }
 
 #link-historico:hover,
@@ -180,7 +190,8 @@ body {
   text-align: center;
 }
 
-.tabela-estoque td {
+.tabela-estoque td,
+.tabela-historico td {
   padding: 14px;
   font-size: 0.95rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.3);
@@ -188,11 +199,13 @@ body {
   text-align: center;
 }
 
-.tabela-estoque tbody tr {
+.tabela-estoque tbody tr,
+.tabela-historico tbody tr {
   transition: 0.2s ease;
 }
 
-.tabela-estoque tbody tr:hover {
+.tabela-estoque tbody tr:hover,
+.tabela-historico tbody tr:hover {
   background: rgba(255, 255, 255, 0.4);
 }
 

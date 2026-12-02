@@ -98,6 +98,29 @@ function salvarNoEstoque() {
   localStorage.setItem(nomeDoBancoDestaPessoa, JSON.stringify(listaMateriais));
 }
 
+const nomeDoBancoDoHistorico = `bancoHistorico_${obraAtiva}`;
+let listaHistorico =
+  JSON.parse(localStorage.getItem(nomeDoBancoDoHistorico)) || [];
+
+function salvarNoHistorico() {
+  localStorage.setItem(nomeDoBancoDoHistorico, JSON.stringify(listaHistorico));
+}
+
+function registrarNoHistorico(acao, material, quantidade) {
+  const usuarioAtual =
+    localStorage.getItem("usuarioLogado") || "Usuário desconhecido";
+  const dataHora = new Date().toLocaleString();
+  const novoRegistro = {
+    usuario: usuarioAtual,
+    acao: acao,
+    material: material,
+    quantidade: quantidade,
+    dataHora: dataHora,
+  };
+  listaHistorico.unshift(novoRegistro);
+  salvarNoHistorico();
+}
+
 function carregarDoEstoque() {
   const corpoTabela = document.getElementById("lista-estoque");
   if (!corpoTabela) return;
@@ -141,6 +164,7 @@ if (formEstoque) {
       quantidadeAlmoxarifado: Number(qtdMaterial),
     };
     listaMateriais.push(novaFicha);
+    registrarNoHistorico("Inseriu", nomeMaterial, qtdMaterial);
     salvarNoEstoque();
     carregarDoEstoque();
     alert("Material salvo com sucesso no estoque!");
@@ -169,6 +193,7 @@ function adicionarTotal(index) {
   listaMateriais[index].quantidadeAlmoxarifado++;
   salvarNoEstoque();
   carregarDoEstoque();
+  registrarNoHistorico("Adicionou", listaMateriais[index].nome, 1);
 }
 
 function subtrairTotal(index) {
@@ -180,6 +205,7 @@ function subtrairTotal(index) {
   ) {
     listaMateriais[index].quantidadeAlmoxarifado--;
   }
+  registrarNoHistorico("Subtraiu", listaMateriais[index].nome, 1);
   salvarNoEstoque();
   carregarDoEstoque();
 }
@@ -194,6 +220,7 @@ function darBaixaItem(index) {
   listaMateriais[index].quantidadeAlmoxarifado--;
   salvarNoEstoque();
   carregarDoEstoque();
+  registrarNoHistorico("Deu baixa", listaMateriais[index].nome, 1);
 }
 
 function devolverItem(index) {
@@ -209,10 +236,34 @@ function devolverItem(index) {
   listaMateriais[index].quantidadeAlmoxarifado++;
   salvarNoEstoque();
   carregarDoEstoque();
+  registrarNoHistorico("Devolveu", listaMateriais[index].nome, 1);
 }
 
 function apagarItem(index) {
+  registrarNoHistorico(
+    "Apagou",
+    listaMateriais[index].nome,
+    listaMateriais[index].quantidadeTotal,
+  );
   listaMateriais.splice(index, 1);
   salvarNoEstoque();
   carregarDoEstoque();
 }
+
+function carregarHistorico() {
+  const corpoTabelaHistorico = document.getElementById("lista-historico");
+  if (!corpoTabelaHistorico) return;
+  corpoTabelaHistorico.innerHTML = "";
+  listaHistorico.slice(0, 10).forEach((registro) => {
+    const linha = document.createElement("tr");
+    linha.innerHTML = `
+      <td>${registro.usuario}</td>
+      <td>${registro.acao}</td>
+      <td>${registro.material} (${registro.quantidade})</td>
+      <td>${registro.dataHora}</td>
+    `;
+    corpoTabelaHistorico.appendChild(linha);
+  });
+}
+
+carregarHistorico();
