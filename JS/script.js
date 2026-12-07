@@ -85,6 +85,8 @@ const botaoSair = document.getElementById("botao-sair");
 if (botaoSair) {
   botaoSair.addEventListener("click", function () {
     alert("Sessão encerrada com segurança. Voltando para a página de login.");
+    localStorage.removeItem("usuarioLogado");
+    localStorage.removeItem("obraAtiva");
     window.location.href = "index.html";
   });
 }
@@ -153,6 +155,10 @@ carregarDoEstoque();
 const formEstoque = document.getElementById("formulario-estoque");
 
 if (formEstoque) {
+  if (localStorage.getItem("usuarioLogado") === null) {
+    alert("Você não está logado! Voltando para a página de login.");
+    window.location.href = "index.html";
+  }
   formEstoque.addEventListener("submit", function (evento) {
     evento.preventDefault();
     const nomeMaterial = document.getElementById("nome-material").value;
