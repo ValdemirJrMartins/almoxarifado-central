@@ -108,7 +108,7 @@ function salvarNoHistorico() {
   localStorage.setItem(nomeDoBancoDoHistorico, JSON.stringify(listaHistorico));
 }
 
-function registrarNoHistorico(acao, material, quantidade) {
+function registrarNoHistorico(acao, material, quantidade, nomeFuncionario) {
   const usuarioAtual =
     localStorage.getItem("usuarioLogado") || "Usuário desconhecido";
   const dataHora = new Date().toLocaleString();
@@ -117,6 +117,7 @@ function registrarNoHistorico(acao, material, quantidade) {
     acao: acao,
     material: material,
     quantidade: quantidade,
+    nomeFuncionario: nomeFuncionario,
     dataHora: dataHora,
   };
   listaHistorico.unshift(novoRegistro);
@@ -217,16 +218,38 @@ function subtrairTotal(index) {
 }
 
 function darBaixaItem(index) {
-  if (listaMateriais[index].quantidadeAlmoxarifado === 0) {
+  const quantidadeBaixa = prompt(
+    "Digite a quantidade de unidades que deseja dar baixa:",
+  );
+  if (!quantidadeBaixa || isNaN(quantidadeBaixa)) {
+    alert("Quantidade inválida!");
+    return;
+  } else if (quantidadeBaixa <= 0) {
+    alert("Quantidade inválida!");
+    return;
+  } else if (quantidadeBaixa > listaMateriais[index].quantidadeAlmoxarifado) {
     alert(
-      "Erro: Não há nenhuma unidade física deste material disponível no Almoxarifado!",
+      "Erro: A quantidade de unidades a dar baixa é maior do que a quantidade disponível no Almoxarifado!",
     );
     return;
   }
-  listaMateriais[index].quantidadeAlmoxarifado--;
+  const nomeFuncionario = prompt(
+    "Digite o nome do funcionário que está recebendo o material:",
+  );
+  if (!nomeFuncionario) {
+    alert("Nome do funcionário inválido!");
+    return;
+  }
+  let quantidadeBaixaNum = Number(quantidadeBaixa);
+  listaMateriais[index].quantidadeAlmoxarifado -= quantidadeBaixaNum;
   salvarNoEstoque();
   carregarDoEstoque();
-  registrarNoHistorico("Deu baixa", listaMateriais[index].nome, 1);
+  registrarNoHistorico(
+    "Deu baixa",
+    listaMateriais[index].nome,
+    quantidadeBaixaNum,
+    nomeFuncionario,
+  );
 }
 
 function devolverItem(index) {
@@ -266,6 +289,7 @@ function carregarHistorico() {
       <td>${registro.usuario}</td>
       <td>${registro.acao}</td>
       <td>${registro.material} (${registro.quantidade})</td>
+      <td>${registro.nomeFuncionario}</td>
       <td>${registro.dataHora}</td>
     `;
     corpoTabelaHistorico.appendChild(linha);
