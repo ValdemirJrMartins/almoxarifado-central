@@ -253,19 +253,42 @@ function darBaixaItem(index) {
 }
 
 function devolverItem(index) {
-  if (
-    listaMateriais[index].quantidadeAlmoxarifado ===
-    listaMateriais[index].quantidadeTotal
+  const quantidadeDevolvida = prompt(
+    "Digite a quantidade de unidades que deseja devolver ao almoxarifado:",
+  );
+  if (!quantidadeDevolvida || isNaN(quantidadeDevolvida)) {
+    alert("Quantidade inválida!");
+    return;
+  } else if (quantidadeDevolvida <= 0) {
+    alert("Quantidade inválida!");
+    return;
+  } else if (
+    quantidadeDevolvida >
+    listaMateriais[index].quantidadeTotal -
+      listaMateriais[index].quantidadeAlmoxarifado
   ) {
     alert(
-      "Erro: Todas as unidades deste material já estão guardadas no galpão!",
+      "Erro: A quantidade de unidades a devolver é maior do que a quantidade disponível para devolução!",
     );
     return;
   }
-  listaMateriais[index].quantidadeAlmoxarifado++;
+  const nomeFuncionario = prompt(
+    "Digite o nome do funcionário que está devolvendo o material:",
+  );
+  if (!nomeFuncionario) {
+    alert("Nome do funcionário inválido!");
+    return;
+  }
+  let quantidadeDevolvidaNum = Number(quantidadeDevolvida);
+  listaMateriais[index].quantidadeAlmoxarifado += quantidadeDevolvidaNum;
   salvarNoEstoque();
   carregarDoEstoque();
-  registrarNoHistorico("Devolveu", listaMateriais[index].nome, 1);
+  registrarNoHistorico(
+    "Devolveu",
+    listaMateriais[index].nome,
+    quantidadeDevolvidaNum,
+    nomeFuncionario,
+  );
 }
 
 function apagarItem(index) {
