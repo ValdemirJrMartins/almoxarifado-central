@@ -308,6 +308,9 @@ function carregarHistorico() {
   corpoTabelaHistorico.innerHTML = "";
   listaHistorico.slice(0, 10).forEach((registro) => {
     const linha = document.createElement("tr");
+    if (registro.nomeFuncionario === undefined) {
+      registro.nomeFuncionario = "-";
+    }
     linha.innerHTML = `
       <td>${registro.usuario}</td>
       <td>${registro.acao}</td>
