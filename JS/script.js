@@ -302,11 +302,11 @@ function apagarItem(index) {
   carregarDoEstoque();
 }
 
-function carregarHistorico() {
+function carregarHistorico(listaParaMostrar) {
   const corpoTabelaHistorico = document.getElementById("lista-historico");
   if (!corpoTabelaHistorico) return;
   corpoTabelaHistorico.innerHTML = "";
-  listaHistorico.slice(0, 10).forEach((registro) => {
+  listaParaMostrar.slice(0, 10).forEach((registro) => {
     const linha = document.createElement("tr");
     if (registro.nomeFuncionario === undefined) {
       registro.nomeFuncionario = "-";
@@ -322,4 +322,24 @@ function carregarHistorico() {
   });
 }
 
-carregarHistorico();
+carregarHistorico(listaHistorico);
+
+const filtroHistorico = document.getElementById("filtro-historico");
+if (filtroHistorico) {
+  filtroHistorico.addEventListener("input", function () {
+    const pesquisaHistorico = filtroHistorico.value;
+    const resultListaHistorico = listaHistorico.filter((registro) => {
+      return (
+        registro.usuario.includes(pesquisaHistorico) ||
+        registro.acao.includes(pesquisaHistorico) ||
+        registro.material.includes(pesquisaHistorico) ||
+        registro.nomeFuncionario.includes(pesquisaHistorico)
+      );
+    });
+    if (filtroHistorico.value === "") {
+      carregarHistorico(listaHistorico);
+    } else {
+      carregarHistorico(resultListaHistorico);
+    }
+  });
+}
