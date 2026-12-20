@@ -107,7 +107,7 @@ let listaHistorico =
 function salvarNoHistorico() {
   localStorage.setItem(nomeDoBancoDoHistorico, JSON.stringify(listaHistorico));
 }
-
+let acaoSelecionada = null;
 let itemSelecionadoIndex = null;
 
 function registrarNoHistorico(acao, material, quantidade, nomeFuncionario) {
@@ -204,6 +204,7 @@ function alternarMenu(index) {
 }
 
 function adicionarTotal(index) {
+  fecharMenusAtivos();
   listaMateriais[index].quantidadeTotal++;
   listaMateriais[index].quantidadeAlmoxarifado++;
   salvarNoEstoque();
@@ -212,6 +213,7 @@ function adicionarTotal(index) {
 }
 
 function subtrairTotal(index) {
+  fecharMenusAtivos();
   if (listaMateriais[index].quantidadeTotal === 0) return;
   listaMateriais[index].quantidadeTotal--;
   if (
@@ -226,13 +228,11 @@ function subtrairTotal(index) {
 }
 
 function darBaixaItem(index) {
-  const menusAtivos = document.querySelectorAll(".dropdown-menu.ativo");
-  menusAtivos.forEach((menuAtivo) => {
-    menuAtivo.classList.remove("ativo");
-  });
-
+  fecharMenusAtivos();
   itemSelecionadoIndex = index;
-
+  acaoSelecionada = "baixa";
+  const tituloMensagem = document.getElementById("titulo-mensagem");
+  tituloMensagem.innerText = "Baixa de material";
   const overlay = document.getElementById("overlay");
   if (overlay) {
     overlay.style.display = "flex";
@@ -240,45 +240,19 @@ function darBaixaItem(index) {
 }
 
 function devolverItem(index) {
-  const quantidadeDevolvida = prompt(
-    "Digite a quantidade de unidades que deseja devolver ao almoxarifado:",
-  );
-  if (!quantidadeDevolvida || isNaN(quantidadeDevolvida)) {
-    alert("Quantidade inválida!");
-    return;
-  } else if (quantidadeDevolvida <= 0) {
-    alert("Quantidade inválida!");
-    return;
-  } else if (
-    quantidadeDevolvida >
-    listaMateriais[index].quantidadeTotal -
-      listaMateriais[index].quantidadeAlmoxarifado
-  ) {
-    alert(
-      "Erro: A quantidade de unidades a devolver é maior do que a quantidade disponível para devolução!",
-    );
-    return;
+  fecharMenusAtivos();
+  itemSelecionadoIndex = index;
+  acaoSelecionada = "devolver";
+  const tituloMensagem = document.getElementById("titulo-mensagem");
+  tituloMensagem.innerText = "Devolução de Material";
+  const overlay = document.getElementById("overlay");
+  if (overlay) {
+    overlay.style.display = "flex";
   }
-  const nomeFuncionario = prompt(
-    "Digite o nome do funcionário que está devolvendo o material:",
-  );
-  if (!nomeFuncionario) {
-    alert("Nome do funcionário inválido!");
-    return;
-  }
-  let quantidadeDevolvidaNum = Number(quantidadeDevolvida);
-  listaMateriais[index].quantidadeAlmoxarifado += quantidadeDevolvidaNum;
-  salvarNoEstoque();
-  carregarDoEstoque();
-  registrarNoHistorico(
-    "Devolveu",
-    listaMateriais[index].nome,
-    quantidadeDevolvidaNum,
-    nomeFuncionario,
-  );
 }
 
 function apagarItem(index) {
+  fecharMenusAtivos();
   registrarNoHistorico(
     "Apagou",
     listaMateriais[index].nome,
@@ -306,6 +280,13 @@ function carregarHistorico(listaParaMostrar) {
       <td>${registro.dataHora}</td>
     `;
     corpoTabelaHistorico.appendChild(linha);
+  });
+}
+
+function fecharMenusAtivos() {
+  const menusAtivos = document.querySelectorAll(".dropdown-menu.ativo");
+  menusAtivos.forEach((menuAtivo) => {
+    menuAtivo.classList.remove("ativo");
   });
 }
 
@@ -338,52 +319,98 @@ if (overlay) {
   overlay.addEventListener("click", function (evento) {
     if (evento.target === btnCancelar) {
       overlay.style.display = "none";
-      document.getElementById("qtd-baixa").value = "";
+      document.getElementById("quantidade").value = "";
       document.getElementById("nome-funcionario").value = "";
       itemSelecionadoIndex = null;
+      acaoSelecionada = null;
     }
   });
 
   btnConfirmar.addEventListener("click", function () {
-    const quantidadeBaixa = document.getElementById("qtd-baixa").value;
-    const nomeFuncionario = document
-      .getElementById("nome-funcionario")
-      .value.trim();
-    let quantidadeBaixaNum = Number(quantidadeBaixa);
+    if (acaoSelecionada === "baixa") {
+      const quantidadeBaixa = document.getElementById("quantidade").value;
+      const nomeFuncionario = document
+        .getElementById("nome-funcionario")
+        .value.trim();
+      let quantidadeBaixaNum = Number(quantidadeBaixa);
 
-    if (!quantidadeBaixaNum || isNaN(quantidadeBaixaNum)) {
-      alert("Quantidade inválida!");
-      return;
-    } else if (quantidadeBaixaNum <= 0) {
-      alert("Quantidade inválida!");
-      return;
-    } else if (
-      quantidadeBaixaNum >
-      listaMateriais[itemSelecionadoIndex].quantidadeAlmoxarifado
-    ) {
-      alert(
-        "Erro: A quantidade de unidades a dar baixa é maior do que a quantidade disponível no Almoxarifado!",
+      if (!quantidadeBaixaNum || isNaN(quantidadeBaixaNum)) {
+        alert("Quantidade inválida!");
+        return;
+      } else if (quantidadeBaixaNum <= 0) {
+        alert("Quantidade inválida!");
+        return;
+      } else if (
+        quantidadeBaixaNum >
+        listaMateriais[itemSelecionadoIndex].quantidadeAlmoxarifado
+      ) {
+        alert(
+          "Erro: A quantidade de unidades a dar baixa é maior do que a quantidade disponível no Almoxarifado!",
+        );
+        return;
+      }
+
+      if (!nomeFuncionario) {
+        alert("Nome do funcionário inválido!");
+        return;
+      }
+      listaMateriais[itemSelecionadoIndex].quantidadeAlmoxarifado -=
+        quantidadeBaixaNum;
+      salvarNoEstoque();
+      carregarDoEstoque();
+      registrarNoHistorico(
+        "Deu baixa",
+        listaMateriais[itemSelecionadoIndex].nome,
+        quantidadeBaixaNum,
+        nomeFuncionario,
       );
-      return;
-    }
+      overlay.style.display = "none";
+      document.getElementById("quantidade").value = "";
+      document.getElementById("nome-funcionario").value = "";
+      itemSelecionadoIndex = null;
+      acaoSelecionada = null;
+    } else if (acaoSelecionada === "devolver") {
+      const quantidadeDevolvida = document.getElementById("quantidade").value;
+      const nomeFuncionario = document
+        .getElementById("nome-funcionario")
+        .value.trim();
+      let quantidadeDevolvidaNum = Number(quantidadeDevolvida);
 
-    if (!nomeFuncionario) {
-      alert("Nome do funcionário inválido!");
-      return;
+      if (!quantidadeDevolvidaNum || isNaN(quantidadeDevolvidaNum)) {
+        alert("Quantidade inválida!");
+        return;
+      } else if (quantidadeDevolvidaNum <= 0) {
+        alert("Quantidade inválida!");
+        return;
+      } else if (
+        quantidadeDevolvidaNum >
+        listaMateriais[itemSelecionadoIndex].quantidadeTotal -
+          listaMateriais[itemSelecionadoIndex].quantidadeAlmoxarifado
+      ) {
+        alert(
+          "Erro: A quantidade de unidades a devolver é maior do que a quantidade disponível para devolução!",
+        );
+        return;
+      }
+      if (!nomeFuncionario) {
+        alert("Nome do funcionário inválido!");
+        return;
+      }
+      listaMateriais[itemSelecionadoIndex].quantidadeAlmoxarifado +=
+        quantidadeDevolvidaNum;
+      salvarNoEstoque();
+      carregarDoEstoque();
+      registrarNoHistorico(
+        "Devolveu",
+        listaMateriais[itemSelecionadoIndex].nome,
+        quantidadeDevolvidaNum,
+        nomeFuncionario,
+      );
+      overlay.style.display = "none";
+      document.getElementById("quantidade").value = "";
+      document.getElementById("nome-funcionario").value = "";
+      itemSelecionadoIndex = null;
+      acaoSelecionada = null;
     }
-    listaMateriais[itemSelecionadoIndex].quantidadeAlmoxarifado -=
-      quantidadeBaixaNum;
-    salvarNoEstoque();
-    carregarDoEstoque();
-    registrarNoHistorico(
-      "Deu baixa",
-      listaMateriais[itemSelecionadoIndex].nome,
-      quantidadeBaixaNum,
-      nomeFuncionario,
-    );
-    overlay.style.display = "none";
-    document.getElementById("qtd-baixa").value = "";
-    document.getElementById("nome-funcionario").value = "";
-    itemSelecionadoIndex = null;
   });
 }
