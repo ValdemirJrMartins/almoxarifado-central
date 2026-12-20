@@ -108,6 +108,8 @@ function salvarNoHistorico() {
   localStorage.setItem(nomeDoBancoDoHistorico, JSON.stringify(listaHistorico));
 }
 
+let itemSelecionadoIndex = null;
+
 function registrarNoHistorico(acao, material, quantidade, nomeFuncionario) {
   const usuarioAtual =
     localStorage.getItem("usuarioLogado") || "Usuário desconhecido";
@@ -191,6 +193,12 @@ function alternarMenu(index) {
       menu.style.bottom = "auto";
       menu.style.top = "110%";
     }
+    const menusAtivos = document.querySelectorAll(".dropdown-menu.ativo");
+    menusAtivos.forEach((menuAtivo) => {
+      if (menuAtivo !== menu) {
+        menuAtivo.classList.remove("ativo");
+      }
+    });
     menu.classList.toggle("ativo");
   }
 }
@@ -218,38 +226,17 @@ function subtrairTotal(index) {
 }
 
 function darBaixaItem(index) {
-  const quantidadeBaixa = prompt(
-    "Digite a quantidade de unidades que deseja dar baixa:",
-  );
-  if (!quantidadeBaixa || isNaN(quantidadeBaixa)) {
-    alert("Quantidade inválida!");
-    return;
-  } else if (quantidadeBaixa <= 0) {
-    alert("Quantidade inválida!");
-    return;
-  } else if (quantidadeBaixa > listaMateriais[index].quantidadeAlmoxarifado) {
-    alert(
-      "Erro: A quantidade de unidades a dar baixa é maior do que a quantidade disponível no Almoxarifado!",
-    );
-    return;
+  const menusAtivos = document.querySelectorAll(".dropdown-menu.ativo");
+  menusAtivos.forEach((menuAtivo) => {
+    menuAtivo.classList.remove("ativo");
+  });
+
+  itemSelecionadoIndex = index;
+
+  const overlay = document.getElementById("overlay");
+  if (overlay) {
+    overlay.style.display = "flex";
   }
-  const nomeFuncionario = prompt(
-    "Digite o nome do funcionário que está recebendo o material:",
-  );
-  if (!nomeFuncionario) {
-    alert("Nome do funcionário inválido!");
-    return;
-  }
-  let quantidadeBaixaNum = Number(quantidadeBaixa);
-  listaMateriais[index].quantidadeAlmoxarifado -= quantidadeBaixaNum;
-  salvarNoEstoque();
-  carregarDoEstoque();
-  registrarNoHistorico(
-    "Deu baixa",
-    listaMateriais[index].nome,
-    quantidadeBaixaNum,
-    nomeFuncionario,
-  );
 }
 
 function devolverItem(index) {
@@ -341,5 +328,62 @@ if (filtroHistorico) {
     } else {
       carregarHistorico(resultListaHistorico);
     }
+  });
+}
+
+const overlay = document.getElementById("overlay");
+const btnCancelar = document.getElementById("btn-cancelar");
+const btnConfirmar = document.getElementById("btn-confirmar");
+if (overlay) {
+  overlay.addEventListener("click", function (evento) {
+    if (evento.target === btnCancelar) {
+      overlay.style.display = "none";
+      document.getElementById("qtd-baixa").value = "";
+      document.getElementById("nome-funcionario").value = "";
+      itemSelecionadoIndex = null;
+    }
+  });
+
+  btnConfirmar.addEventListener("click", function () {
+    const quantidadeBaixa = document.getElementById("qtd-baixa").value;
+    const nomeFuncionario = document
+      .getElementById("nome-funcionario")
+      .value.trim();
+    let quantidadeBaixaNum = Number(quantidadeBaixa);
+
+    if (!quantidadeBaixaNum || isNaN(quantidadeBaixaNum)) {
+      alert("Quantidade inválida!");
+      return;
+    } else if (quantidadeBaixaNum <= 0) {
+      alert("Quantidade inválida!");
+      return;
+    } else if (
+      quantidadeBaixaNum >
+      listaMateriais[itemSelecionadoIndex].quantidadeAlmoxarifado
+    ) {
+      alert(
+        "Erro: A quantidade de unidades a dar baixa é maior do que a quantidade disponível no Almoxarifado!",
+      );
+      return;
+    }
+
+    if (!nomeFuncionario) {
+      alert("Nome do funcionário inválido!");
+      return;
+    }
+    listaMateriais[itemSelecionadoIndex].quantidadeAlmoxarifado -=
+      quantidadeBaixaNum;
+    salvarNoEstoque();
+    carregarDoEstoque();
+    registrarNoHistorico(
+      "Deu baixa",
+      listaMateriais[itemSelecionadoIndex].nome,
+      quantidadeBaixaNum,
+      nomeFuncionario,
+    );
+    overlay.style.display = "none";
+    document.getElementById("qtd-baixa").value = "";
+    document.getElementById("nome-funcionario").value = "";
+    itemSelecionadoIndex = null;
   });
 }

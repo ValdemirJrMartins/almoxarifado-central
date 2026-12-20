@@ -33,8 +33,84 @@ body {
   color: #ffffff;
 }
 
+.overlay {
+  display: flex;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  display: none;
+  justify-content: center;
+  align-items: center;
+  z-index: 999;
+}
+
+.caixa-mensagem {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 16px;
+  padding: 40px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  color: #ffffff;
+  z-index: 1000;
+}
+
+.grupo-btn {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 20px;
+}
+
+#btn-confirmar {
+  width: 40%;
+  padding: 3px;
+  background: #2ecc71;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+  box-shadow: 0 4px 15px rgba(46, 204, 113, 0.4);
+  margin-top: 10px;
+}
+
+#btn-confirmar:hover {
+  background: #27ae60;
+  transform: translateY(-2px);
+}
+
+#btn-cancelar {
+  width: 40%;
+  padding: 3px;
+  background: #e74c3c;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.3s;
+  box-shadow: 0 4px 15px rgba(231, 76, 60, 0.4);
+  margin-top: 10px;
+}
+
+#btn-cancelar:hover {
+  background: #c0392b;
+  transform: translateY(-2px);
+}
+
 .header-estoque,
-.header-historico {
+.header-historico,
+.header-mensagem {
   display: flex;
   justify-content: space-between;
   align-items: center;
