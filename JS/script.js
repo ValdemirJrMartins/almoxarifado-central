@@ -205,26 +205,34 @@ function alternarMenu(index) {
 
 function adicionarTotal(index) {
   fecharMenusAtivos();
-  listaMateriais[index].quantidadeTotal++;
-  listaMateriais[index].quantidadeAlmoxarifado++;
-  salvarNoEstoque();
-  carregarDoEstoque();
-  registrarNoHistorico("Adicionou", listaMateriais[index].nome, 1);
+  itemSelecionadoIndex = index;
+  acaoSelecionada = "adicionar";
+  const tituloMensagem = document.getElementById("titulo-mensagem");
+  tituloMensagem.innerText = "Adicionar material";
+  const overlay = document.getElementById("overlay");
+  const campoFuncionario = document.getElementById("campo-funcionario");
+  const campoQuantidade = document.getElementById("campo-quantidade");
+  if (overlay) {
+    overlay.style.display = "flex";
+    campoFuncionario.style.display = "none";
+    campoQuantidade.style.display = "flex";
+  }
 }
 
 function subtrairTotal(index) {
   fecharMenusAtivos();
-  if (listaMateriais[index].quantidadeTotal === 0) return;
-  listaMateriais[index].quantidadeTotal--;
-  if (
-    listaMateriais[index].quantidadeAlmoxarifado >
-    listaMateriais[index].quantidadeTotal
-  ) {
-    listaMateriais[index].quantidadeAlmoxarifado--;
+  itemSelecionadoIndex = index;
+  acaoSelecionada = "subtrair";
+  const tituloMensagem = document.getElementById("titulo-mensagem");
+  tituloMensagem.innerText = "Subtrair material";
+  const overlay = document.getElementById("overlay");
+  const campoFuncionario = document.getElementById("campo-funcionario");
+  const campoQuantidade = document.getElementById("campo-quantidade");
+  if (overlay) {
+    overlay.style.display = "flex";
+    campoFuncionario.style.display = "none";
+    campoQuantidade.style.display = "flex";
   }
-  registrarNoHistorico("Subtraiu", listaMateriais[index].nome, 1);
-  salvarNoEstoque();
-  carregarDoEstoque();
 }
 
 function darBaixaItem(index) {
@@ -234,8 +242,12 @@ function darBaixaItem(index) {
   const tituloMensagem = document.getElementById("titulo-mensagem");
   tituloMensagem.innerText = "Baixa de material";
   const overlay = document.getElementById("overlay");
+  const campoFuncionario = document.getElementById("campo-funcionario");
+  const campoQuantidade = document.getElementById("campo-quantidade");
   if (overlay) {
     overlay.style.display = "flex";
+    campoFuncionario.style.display = "flex";
+    campoQuantidade.style.display = "flex";
   }
 }
 
@@ -246,21 +258,29 @@ function devolverItem(index) {
   const tituloMensagem = document.getElementById("titulo-mensagem");
   tituloMensagem.innerText = "Devolução de Material";
   const overlay = document.getElementById("overlay");
+  const campoFuncionario = document.getElementById("campo-funcionario");
+  const campoQuantidade = document.getElementById("campo-quantidade");
   if (overlay) {
     overlay.style.display = "flex";
+    campoFuncionario.style.display = "flex";
+    campoQuantidade.style.display = "flex";
   }
 }
 
 function apagarItem(index) {
   fecharMenusAtivos();
-  registrarNoHistorico(
-    "Apagou",
-    listaMateriais[index].nome,
-    listaMateriais[index].quantidadeTotal,
-  );
-  listaMateriais.splice(index, 1);
-  salvarNoEstoque();
-  carregarDoEstoque();
+  itemSelecionadoIndex = index;
+  acaoSelecionada = "apagar";
+  const tituloMensagem = document.getElementById("titulo-mensagem");
+  tituloMensagem.innerText = "Apagar material?";
+  const overlay = document.getElementById("overlay");
+  const campoFuncionario = document.getElementById("campo-funcionario");
+  const campoQuantidade = document.getElementById("campo-quantidade");
+  if (overlay) {
+    overlay.style.display = "flex";
+    campoFuncionario.style.display = "none";
+    campoQuantidade.style.display = "none";
+  }
 }
 
 function carregarHistorico(listaParaMostrar) {
@@ -409,6 +429,83 @@ if (overlay) {
       overlay.style.display = "none";
       document.getElementById("quantidade").value = "";
       document.getElementById("nome-funcionario").value = "";
+      itemSelecionadoIndex = null;
+      acaoSelecionada = null;
+    } else if (acaoSelecionada === "adicionar") {
+      const quantidadeAdicionada = document.getElementById("quantidade").value;
+      let quantidadeAdicionadaNum = Number(quantidadeAdicionada);
+
+      if (!quantidadeAdicionadaNum || isNaN(quantidadeAdicionadaNum)) {
+        alert("Quantidade inválida!");
+        return;
+      } else if (quantidadeAdicionadaNum <= 0) {
+        alert("Quantidade inválida!");
+        return;
+      } else if (quantidadeAdicionadaNum > 0) {
+        listaMateriais[itemSelecionadoIndex].quantidadeTotal +=
+          quantidadeAdicionadaNum;
+        listaMateriais[itemSelecionadoIndex].quantidadeAlmoxarifado +=
+          quantidadeAdicionadaNum;
+        salvarNoEstoque();
+        carregarDoEstoque();
+        registrarNoHistorico(
+          "Adicionou",
+          listaMateriais[itemSelecionadoIndex].nome,
+          quantidadeAdicionadaNum,
+        );
+        overlay.style.display = "none";
+        document.getElementById("quantidade").value = "";
+        itemSelecionadoIndex = null;
+        acaoSelecionada = null;
+      }
+    } else if (acaoSelecionada === "subtrair") {
+      const quantidadeSubtraida = document.getElementById("quantidade").value;
+      let quantidadeSubtraidaNum = Number(quantidadeSubtraida);
+
+      if (!quantidadeSubtraidaNum || isNaN(quantidadeSubtraidaNum)) {
+        alert("Quantidade inválida!");
+        return;
+      } else if (quantidadeSubtraidaNum <= 0) {
+        alert("Quantidade inválida!");
+        return;
+      } else if (
+        quantidadeSubtraidaNum >
+        listaMateriais[itemSelecionadoIndex].quantidadeTotal
+      ) {
+        alert("Quantidade à subtrair é maior que o total");
+        return;
+      } else {
+        listaMateriais[itemSelecionadoIndex].quantidadeTotal -=
+          quantidadeSubtraidaNum;
+        if (
+          listaMateriais[itemSelecionadoIndex].quantidadeAlmoxarifado >
+          listaMateriais[itemSelecionadoIndex].quantidadeTotal
+        ) {
+          listaMateriais[itemSelecionadoIndex].quantidadeAlmoxarifado =
+            listaMateriais[itemSelecionadoIndex].quantidadeTotal;
+        }
+        salvarNoEstoque();
+        carregarDoEstoque();
+        registrarNoHistorico(
+          "Subtraiu",
+          listaMateriais[itemSelecionadoIndex].nome,
+          quantidadeSubtraidaNum,
+        );
+        overlay.style.display = "none";
+        document.getElementById("quantidade").value = "";
+        itemSelecionadoIndex = null;
+        acaoSelecionada = null;
+      }
+    } else if (acaoSelecionada === "apagar") {
+      registrarNoHistorico(
+        "Apagou",
+        listaMateriais[itemSelecionadoIndex].nome,
+        listaMateriais[itemSelecionadoIndex].quantidadeTotal,
+      );
+      listaMateriais.splice(itemSelecionadoIndex, 1);
+      salvarNoEstoque();
+      carregarDoEstoque();
+      overlay.style.display = "none";
       itemSelecionadoIndex = null;
       acaoSelecionada = null;
     }
