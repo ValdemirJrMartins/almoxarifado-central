@@ -310,6 +310,12 @@ function fecharMenusAtivos() {
   });
 }
 
+document.addEventListener("click", (evento) => {
+  if (!evento.target.closest(".menu-container")) {
+    fecharMenusAtivos();
+  }
+});
+
 carregarHistorico(listaHistorico);
 
 const filtroHistorico = document.getElementById("filtro-historico");
