@@ -197,3 +197,27 @@ body {
   font-weight: bold;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
+
+@media (max-width: 600px) {
+  body {
+    overflow: hidden;
+    height: 100dvh;
+    min-height: 100dvh;
+    padding: 10px;
+    align-items: center;
+  }
+
+  .card-login,
+  .card-cadastro {
+    width: 100%;
+    max-width: 380px;
+    padding: 20px;
+    box-sizing: border-box;
+    margin: auto;
+  }
+
+  .fundo-obra {
+    position: fixed;
+    height: 100vh;
+  }
+}
